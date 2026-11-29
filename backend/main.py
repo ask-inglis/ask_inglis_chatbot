@@ -1063,6 +1063,37 @@ def admin_private_insights(weeks: int = 4):
         raise HTTPException(status_code=422, detail=str(exc)) from exc
 
 
+
+@app.get(
+    "/admin/insights/live-preview",
+    dependencies=[Depends(require_professor_or_admin)],
+    include_in_schema=False,
+)
+def admin_live_insights_preview(request: __import__("fastapi").Request):
+    """Explicitly enabled localhost-only real analytics preview."""
+    import ipaddress
+
+    client = request.client
+    try:
+        local = (
+            client is not None
+            and ipaddress.ip_address(client.host).is_loopback
+        )
+    except ValueError:
+        local = False
+
+    if (
+        os.getenv("INSIGHTS_LOCAL_PREVIEW") != "1"
+        or not local
+        or request.url.hostname not in {"127.0.0.1", "localhost"}
+    ):
+        raise HTTPException(status_code=404)
+
+    from insights_live_preview import prepare_live_preview
+
+    return prepare_live_preview()
+
+
 @app.on_event("shutdown")
 def save_usage_on_shutdown():
     flush_usage()
