@@ -2096,7 +2096,7 @@ export default function App() {
           without new activity.
         </p>
         <p className="retention-note">
-          Questions and answers are saved without your name so the instructor can improve the course notes.
+          Questions and answers are saved in private logs without student account names to help improve course notes. Anatomy topics may also be counted to understand chatbot usage. Please do not enter personal or identifying information.
         </p>
       </aside>
 
