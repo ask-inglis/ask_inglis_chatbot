@@ -38,3 +38,34 @@ def extract_anatomy_keywords(question: str) -> list[str]:
                 break
 
     return found
+
+
+def extract_lecture_topics(question: str, lecture_names: list[str]) -> list[str]:
+    """Match question text against known lecture titles."""
+    if not isinstance(question, str):
+        return []
+
+    text = question.casefold()[:2000]
+    found = []
+
+    for lecture in lecture_names:
+        if not isinstance(lecture, str):
+            continue
+
+        name = lecture.strip()
+        if not 3 <= len(name) <= 120:
+            continue
+
+        normalized = name.replace("_", " ").replace("-", " ")
+        normalized = re.sub(r"\.(pdf|docx|pptx?)$", "", normalized, flags=re.I)
+        normalized = re.sub(r"\s+", " ", normalized).strip()
+
+        if not normalized:
+            continue
+
+        pattern = r"(?<!\w)" + re.escape(normalized.casefold()) + r"(?!\w)"
+
+        if re.search(pattern, text):
+            found.append(name)
+
+    return list(dict.fromkeys(found))
