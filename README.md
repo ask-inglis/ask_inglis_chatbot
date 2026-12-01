@@ -42,6 +42,7 @@ Student browser
 
 - The two containers here publish no ports. They join the Docker network `web` with the names `chatbot-frontend` and `chatbot-backend`.
 - The backend reads the lecture notes from the private notes repo, answers with Google Gemini, and writes feedback and chat logs back to the notes repo.
+- The professor portal's Insights page reads keyword counts from the backend (`GET /admin/insights/keywords`, professor or admin key). It returns counts of anatomy terms and lectures only, never student text. See `backend/README.md`.
 - The routing rules live in the `ask_inglis_proxy` repo, not here.
 
 ## Run it on your own computer
@@ -151,3 +152,4 @@ All settings are listed in `backend/README.md`. Never put keys or passwords in g
 | A new setting has no effect | The backend only reads `.env` at start. Restart it |
 | Browser says the site is blocked (CORS) | The site's address must be in `ALLOWED_ORIGINS` in `backend/.env` |
 | Deploy run is red in GitHub Actions | Open the run and read the failing step |
+| Portal Insights page says "Unable to load Insights (error 502 ...)" | In the portal's `.env`: `STUDENT_FEEDBACK_MODE=live`, the correct `STUDENT_CHATBOT_URL`, and a `STUDENT_CHATBOT_ADMIN_KEY` that matches `ADMIN_API_KEY` here. Then restart the portal backend. Also check that this backend is running and was restarted after the last update |
