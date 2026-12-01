@@ -38,6 +38,9 @@ it can be deleted safely.
 | `cache.py` | Remembers answers to repeated first questions for 6 hours |
 | `chatlog.py` | Keeps the instructor's log of questions and answers (no names or IP addresses) and copies it to the private notes repo |
 | `quizgate.py` | Limits how many practice quizzes are written at the same moment, and makes the rest wait |
+| `insights_keyword_publication.py` | Builds the Professor Insights report: counts of anatomy terms and lectures from the masked chat log (see Professor Insights) |
+| `insights_keywords.py` | The approved list of anatomy terms that Insights may show |
+| `insights.py` | Records which lectures the instructor reviewed (review badges) and usage counts per lecture |
 | `images.py` | Approved-image catalog. Phase 3 images are **not enabled yet** |
 | `phase1_backend.py` | End-to-end check of Phase 1 |
 
@@ -95,6 +98,7 @@ python3 phase1_backend.py
 | `CHATLOG_ENABLED`, `CHATLOG_DIR` | Turn the question log on or off (default on), and where the working copy is kept (default `chatlog`) |
 | `CHATLOG_RETENTION_DAYS` | Days before old log files are deleted, here and in the notes repo (default 90) |
 | `CHATLOG_REPO_SYNC`, `CHATLOG_SYNC_SECONDS`, `CHATLOG_REPO_FOLDER`, `CHATLOG_XLSX_SECONDS` | Copying the log into the notes repo (default on, every 600 seconds, folder `chatlog`) and how often the weekly Excel summary is made (default 3600) |
+| `INSIGHTS_START_DATE` | Optional. A day like `2026-12-01`. Professor Insights ignores questions logged before it, so old test questions are not counted |
 
 ## API
 **Public**
@@ -115,6 +119,7 @@ python3 phase1_backend.py
 - `GET /admin/feedback`, `GET /admin/feedback/queue`: thumbs-downs, grouped by question in the queue
 - `GET /admin/chatlog` (also `.csv` and `.xlsx`): recent questions and answers, newest first
 - `GET /admin/report`: what students ask about and miss (counts only, no student text)
+- `GET /admin/insights/keywords?weeks=4|8|12`: Professor Insights report, counts only (see Professor Insights). Also accepts the professor key
 - `POST /admin/feedback/{id}/resolve`: `{decision, comment}`
 - `POST /admin/feedback/resolve-group`: `{fingerprint, decision, comment}`
 - `POST /admin/feedback/resolve-lecture`: close every pending item for one lecture
@@ -131,6 +136,19 @@ python3 phase1_backend.py
 - **Turn practice questions on:** set `QUIZ_IN_CHAT=true` and restart. Students ask in chat, for example
   "give me 5 quiz questions with answers on the brachium", then "show the answers" or answer the questions to be graded.
 - **Rebuild the index:** delete `chroma_store/` and restart.
+
+## Professor Insights
+The professor portal's Insights page shows what students ask about. It reads `GET /admin/insights/keywords` through the portal's server, using the admin key. The report is built from the masked chat log and holds no student text.
+
+- **What it returns:** counts of approved anatomy terms and lecture names for five views: frequently asked topics, quiz requests by topic, dissection guide requests by topic, topics asked about in at least 3 different weeks, and questions per week. It never returns a question, an answer, a conversation id or a time of day.
+- **Which terms are shown:** a term must be in the approved list in `insights_keywords.py`, or it must appear in bold in an answer, appear in the student's question, and be made of words the lecture notes use. A name or other detail a student typed is not in the notes, so it is never shown.
+- **Minimum:** a term or lecture appears only after 5 mentions.
+- **Where it reads:** the chat log for the last 4, 8 or 12 weeks (never more than `CHATLOG_RETENTION_DAYS`), including the copy in the private notes repo. Results are cached for 10 minutes.
+- **Dissection requests** are exact (the log marks them). **Quiz requests** are found by words such as "quiz" or "practice question" in the question, so a few can be missed. Quiz answers and scores are not recorded.
+- **Counts are mentions, not students.** There is no login, so the number of different students cannot be known.
+- **Old test questions:** until `INSIGHTS_START_DATE` is set, test questions that are still in the notes repo are counted too. Set it to the first day with real student questions and restart the backend.
+
+Tests: `PYTHONPATH=. python3 -m pytest -q test_insights_keyword_publication.py`
 
 ## Running on the droplet
 The backend runs as a Docker container on the droplet and is deployed when `main` is pushed (see the repo's main README). Settings are in `backend/.env` on the droplet. After changing it, restart the container:
@@ -164,6 +182,7 @@ Never put any of these in the frontend or in a public repository. The old person
 - BullsAI (UB's AI service) is reachable only from UB's network, so the public site cannot use it.
 - Donor pictures in lecture files are HIPAA-protected. Only text is stored. Never add pictures.
 - Phase 3 (diagrams and images) is not enabled yet.
+- Professor Insights counts mentions, not students, and shows quiz requests, not quiz scores (see Professor Insights).
 
 ## Troubleshooting
 - `401` on an admin route: the `X-Admin-Key` doesn't match `ADMIN_API_KEY`.
@@ -176,3 +195,5 @@ Never put any of these in the frontend or in a public repository. The old person
 - A quiz says "I couldn't write reliable practice questions": the notes may not cover the topic, or Google returned errors.
   Look for `Quiz:` lines in the log, name a specific lecture topic, and try again.
 - `422`: the request body is malformed or too long.
+- The portal's Insights page says `Unable to load Insights (error 502 ...)`: the portal could not get a valid report from this backend. In the portal's `.env`, check `STUDENT_FEEDBACK_MODE=live`, `STUDENT_CHATBOT_URL`, and that `STUDENT_CHATBOT_ADMIN_KEY` matches `ADMIN_API_KEY` here. Then check this backend is running and has the latest code.
+- Insights cards are empty: a term needs 5 mentions, and questions before `INSIGHTS_START_DATE` are ignored.
