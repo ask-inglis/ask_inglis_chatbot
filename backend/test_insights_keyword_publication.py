@@ -70,7 +70,7 @@ class KeywordInsightsTests(unittest.TestCase):
         records = [rec("2026-11-24", "median nerve", "The **median nerve** supplies muscles.")] * 3
         out = kp.build_keyword_insights(4, records=records, today=TODAY, known_word=lambda w: False)
         self.assertEqual([k["term"] for k in out["keywords"]], ["median nerve"])  # fixed approved list only
-        records = [rec("2026-11-24", "anterior interosseous nerve", "The **anterior interosseous nerve**.")] * 3
+        records = [rec("2026-11-24", "interosseous membrane", "The **interosseous membrane**.")] * 3  # not in the fixed list
         out = kp.build_keyword_insights(4, records=records, today=TODAY, known_word=lambda w: False)
         self.assertEqual(out["keywords"], [])
 
