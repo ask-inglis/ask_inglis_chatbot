@@ -1,0 +1,515 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AskInglis Story</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500..800&family=DM+Sans:wght@400;500;700&display=swap">
+<style>
+/* Layout idea: one clickable screen per step, a step bar on top, Back and Next at the bottom. */
+:root{
+  --bg:#F2F6F7; --surface:#FFFFFF; --ink:#12262B; --muted:#4E636A; --line:#D5E0E3;
+  --teal:#1F7A8C; --tealsoft:#DCEEF1; --on-teal:#FFFFFF;
+  --red:#B8352C; --redsoft:#FBE4E1; --green:#1E7A4F; --greensoft:#DDF1E6;
+  --display:'Bricolage Grotesque','Trebuchet MS',Arial,sans-serif;
+  --body:'DM Sans',Arial,sans-serif;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#0E1A1E; --surface:#16262B; --ink:#E7F0F2; --muted:#9FB4BA; --line:#27393F;
+    --teal:#5BC0D4; --tealsoft:#173840; --on-teal:#0E1A1E;
+    --red:#F28A80; --redsoft:#3A1F1D; --green:#5FD09A; --greensoft:#173A2A;
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0E1A1E; --surface:#16262B; --ink:#E7F0F2; --muted:#9FB4BA; --line:#27393F;
+  --teal:#5BC0D4; --tealsoft:#173840; --on-teal:#0E1A1E;
+  --red:#F28A80; --redsoft:#3A1F1D; --green:#5FD09A; --greensoft:#173A2A;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%}
+body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:18px;line-height:1.5}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
+.wrap{max-width:1180px;margin:0 auto;padding:0 20px}
+.top{background:var(--surface);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5}
+.top .wrap{display:flex;gap:20px;align-items:center;justify-content:space-between;flex-wrap:wrap;padding-top:12px;padding-bottom:12px}
+.brand{font-family:var(--display);font-weight:700;font-size:24px;letter-spacing:-0.01em}
+.steps{display:flex;gap:8px;flex-wrap:wrap}
+.steps button{border:1px solid var(--line);background:var(--bg);border-radius:999px;padding:8px 16px;font-weight:500;font-size:16px}
+.steps button[aria-selected="true"]{background:var(--teal);border-color:var(--teal);color:var(--on-teal);font-weight:700}
+main{padding:40px 0 24px}
+.step[hidden]{display:none}
+.eyebrow{margin:0 0 8px;font-size:15px;font-weight:700;color:var(--teal);text-transform:uppercase;letter-spacing:.08em}
+h1{font-family:var(--display);font-weight:700;font-size:clamp(28px,4.2vw,46px);line-height:1.1;margin:0 0 28px;max-width:20em;text-wrap:balance}
+h2{font-family:var(--display);font-size:22px;margin:0 0 12px}
+.grid{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:28px;align-items:start}
+@media (max-width:860px){.grid{grid-template-columns:minmax(0,1fr)}}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:24px}
+.note{font-size:15px;color:var(--muted);margin:14px 0 0}
+.chips{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:18px}
+.chip{border:1px solid var(--teal);background:var(--tealsoft);border-radius:999px;padding:8px 16px;font-size:16px;font-weight:500}
+.chip:hover{background:var(--teal);color:var(--on-teal)}
+.chat{display:flex;flex-direction:column;gap:12px;min-height:260px}
+.bubble{border-radius:16px;padding:14px 18px;max-width:92%}
+.bubble.q{align-self:flex-end;background:var(--teal);color:var(--on-teal)}
+.bubble.a{align-self:flex-start;background:var(--bg);border:1px solid var(--line)}
+.bubble.a ul{margin:0;padding-left:20px}
+.tag{display:inline-block;margin-top:8px;font-size:14px;font-weight:700;color:var(--muted)}
+.bubble.nf{border-color:var(--red);background:var(--redsoft)}
+.rules{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:14px}
+.rules li{padding-left:34px;position:relative}
+.rules li::before{content:"";position:absolute;left:0;top:7px;width:18px;height:18px;border-radius:50%;background:var(--tealsoft);border:5px solid var(--teal)}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:16px 0}
+@media (max-width:560px){.opts{grid-template-columns:1fr}}
+.opt{display:flex;gap:12px;align-items:center;text-align:left;border:2px solid var(--line);background:var(--surface);border-radius:12px;padding:12px 16px;font-size:18px}
+.opt b{font-family:var(--display);font-size:20px;min-width:22px}
+.opt[aria-pressed="true"]{border-color:var(--teal);background:var(--tealsoft)}
+.conf{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:8px 0 18px}
+.conf span{font-weight:700;margin-right:4px}
+.seg{border:2px solid var(--line);background:var(--surface);border-radius:999px;padding:8px 18px;font-weight:500}
+.seg[aria-pressed="true"]{border-color:var(--teal);background:var(--teal);color:var(--on-teal);font-weight:700}
+.btn{border:0;background:var(--teal);color:var(--on-teal);border-radius:12px;padding:12px 22px;font-weight:700}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn.ghost{background:transparent;color:var(--ink);border:2px solid var(--line)}
+.reasons{display:flex;flex-direction:column;gap:10px;margin-top:18px}
+.reason{border:1px solid var(--line);border-radius:12px;padding:12px 16px;background:var(--bg)}
+.reason.ok{border-color:var(--green);background:var(--greensoft)}
+.reason strong{display:block}
+.badge{display:inline-block;font-size:13px;font-weight:700;border-radius:6px;padding:2px 8px;margin-left:8px;background:var(--green);color:#fff}
+.badge.you{background:var(--teal);color:var(--on-teal)}
+.focus{margin-top:16px;padding:14px 18px;border-left:6px solid var(--red);background:var(--redsoft);border-radius:8px;font-weight:500}
+.focus.good{border-color:var(--green);background:var(--greensoft)}
+.inbox{display:flex;flex-direction:column;gap:12px}
+.item{border:1px solid var(--line);border-radius:12px;padding:14px 16px;background:var(--bg)}
+.item .row{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
+.verdict{margin-top:14px;padding:12px 16px;border-radius:10px;background:var(--tealsoft);font-weight:500}
+.dots{display:grid;grid-template-columns:repeat(10,1fr);gap:8px;margin:18px 0}
+.dot{aspect-ratio:1;border-radius:8px;border:2px solid var(--line);background:var(--bg)}
+.dot.run{background:var(--teal);border-color:var(--teal)}
+.dot.wait{background:var(--tealsoft);border:2px dashed var(--teal)}
+.dot.over{background:var(--redsoft);border:2px solid var(--red)}
+.legend{display:flex;flex-wrap:wrap;gap:8px 20px;font-weight:500}
+input[type=range]{width:100%;accent-color:var(--teal);height:36px}
+.bignums{display:flex;flex-wrap:wrap;gap:16px;margin-top:20px}
+.bignums div{flex:1 1 150px;border:1px solid var(--line);border-radius:12px;padding:14px 16px;background:var(--bg)}
+.bignums b{display:block;font-family:var(--display);font-size:40px;line-height:1.05}
+.qrbox{display:flex;gap:32px;align-items:center;flex-wrap:wrap}
+.qr{background:#fff;padding:16px;border-radius:16px;border:1px solid var(--line)}
+.qr svg{display:block;max-width:100%;height:auto}
+.link{font-family:var(--display);font-weight:700;font-size:clamp(20px,3vw,30px);word-break:break-word}
+.asks{list-style:none;margin:16px 0 0;padding:0;display:flex;flex-direction:column;gap:10px}
+.asks li{padding:12px 16px;border:1px solid var(--line);border-radius:12px;background:var(--bg)}
+.asks b{color:var(--teal)}
+.xtra{display:flex;flex-direction:column;gap:8px;margin-top:14px}
+.xtra div{border-radius:10px;padding:10px 14px;border:1px solid var(--line);background:var(--bg);font-size:16px}
+.xtra .see{border-color:var(--green);background:var(--greensoft)}
+.xtra .careful{border-color:var(--red);background:var(--redsoft)}
+.xtra b{display:block;font-size:14px}
+.stepno{font-family:var(--display);font-weight:700;color:var(--teal)}
+.panel{margin-top:14px;padding:14px 18px;border-radius:12px;border:1px solid var(--teal);background:var(--tealsoft)}
+.panel[hidden]{display:none}
+.big2{display:flex;gap:16px;flex-wrap:wrap}
+.big2 div{flex:1 1 140px;border:1px solid var(--line);border-radius:12px;padding:14px 16px;background:var(--bg)}
+.big2 b{display:block;font-family:var(--display);font-size:38px;line-height:1.05}
+.bars{display:flex;flex-direction:column;gap:8px;margin:0;padding:0;list-style:none}
+.bars li{display:grid;grid-template-columns:120px 1fr 36px;gap:10px;align-items:center;font-size:16px}
+.bars .bar{height:14px;border-radius:7px;background:var(--tealsoft);overflow:hidden}
+.bars .bar i{display:block;height:100%;background:var(--teal);border-radius:7px}
+.bars b{text-align:right}
+.pill{display:inline-block;border:1px solid var(--line);background:var(--bg);border-radius:999px;padding:4px 12px;font-size:15px;margin:0 6px 6px 0}
+.foot{position:sticky;bottom:0;background:var(--surface);border-top:1px solid var(--line)}
+.foot .wrap{display:flex;gap:12px;align-items:center;justify-content:space-between;padding-top:12px;padding-bottom:12px}
+.hint{font-size:15px;color:var(--muted)}
+@media (prefers-reduced-motion: reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap">
+  <div class="brand">AskInglis</div>
+  <nav class="steps" role="tablist" aria-label="Story steps">
+    <button role="tab" data-go="ask" aria-selected="true">1 Ask</button>
+    <button role="tab" data-go="practice" aria-selected="false">2 Practice</button>
+    <button role="tab" data-go="table" aria-selected="false">3 At the table</button>
+    <button role="tab" data-go="decide" aria-selected="false">4 A human decides</button>
+    <button role="tab" data-go="insights" aria-selected="false">5 Insights</button>
+    <button role="tab" data-go="limits" aria-selected="false">6 Where it stops</button>
+    <button role="tab" data-go="try" aria-selected="false">7 Try it</button>
+  </nav>
+</div></header>
+
+<main><div class="wrap">
+
+<section class="step" id="s-ask">
+  <p style="margin:0 0 28px;font-size:20px;color:var(--muted);max-width:44em">AskInglis answers student questions from the lecture notes, writes practice quizzes, guides the dissection lab, and gives professors a review inbox and Insights.</p>
+  <p class="eyebrow">Phase 1 · Ask</p>
+  <h1>Answers come from Dr. Inglis’s notes, with the lecture named</h1>
+  <div class="grid">
+    <div class="card">
+      <h2>Click a question</h2>
+      <div class="chips" id="chips">
+        <button class="chip" data-q="radius">Where is the radius bone?</button>
+        <button class="chip" data-q="femur">What is the longest bone?</button>
+        <button class="chip" data-q="pizza">What is the best pizza near campus?</button>
+      </div>
+      <div class="chat" id="chat" aria-live="polite"></div>
+      <p class="note">Illustration of the answer format, not a real chat.</p>
+    </div>
+    <div class="card">
+      <h2>What the student gets</h2>
+      <ul class="rules">
+        <li>Short, bulleted answers that are quick to scan</li>
+        <li>The lecture each answer came from</li>
+        <li>A plain “not found” when the notes do not cover it</li>
+        <li>Memory of the conversation, so follow-ups make sense</li>
+        <li>Guided study to plan a lab session</li>
+        <li>A short “Body type note” on what changes at the table</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section class="step" id="s-practice" hidden>
+  <p class="eyebrow">Phase 2 · Practice</p>
+  <h1>Practice questions that explain every option</h1>
+  <div class="grid">
+    <div class="card">
+      <h2>Which is the longest bone in the human body?</h2>
+      <div class="opts" id="opts"></div>
+      <div class="conf" id="conf"><span>How sure are you?</span></div>
+      <button class="btn" id="reveal" disabled>Show reasons</button>
+      <button class="btn ghost" id="again" hidden>Try again</button>
+      <div id="out"></div>
+      <p class="note">Illustration of the quiz format. In the app, questions are written fresh from the notes and checked against NBME rules.</p>
+    </div>
+    <div class="card">
+      <h2>What the student gets</h2>
+      <ul class="rules">
+        <li>A reason for every option, not only the right one</li>
+        <li>A confidence mark on each answer: Sure, Not sure or Guessing</li>
+        <li>A “Where to focus” result, so a wrong answer you were sure about shows up first</li>
+        <li>A new quiz every time, written from the lecture notes</li>
+        <li>“Review what I missed” turns weak topics into a new quiz</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section class="step" id="s-table" hidden>
+  <p class="eyebrow">At the table</p>
+  <h1>A dissection guide you follow one step at a time</h1>
+  <div class="grid">
+    <div class="card">
+      <h2>Arm (brachium): <span class="stepno" id="tno">Step 1 of 3</span></h2>
+      <p id="tact" style="margin:0;font-weight:500"></p>
+      <div class="xtra">
+        <div class="see"><b>👁 You should see</b><span id="tsee"></span></div>
+        <div class="careful"><b>⛔ Do not cut</b><span id="tcut"></span></div>
+        <div><b>🔎 Can’t find it?</b><span id="tstuck"></span></div>
+      </div>
+      <p style="margin:16px 0 0;display:flex;gap:10px;flex-wrap:wrap">
+        <button class="btn ghost" id="thelp">🆘 Need help</button>
+        <button class="btn" id="tnext">✅ Got it, next →</button>
+      </p>
+      <div class="panel" id="tpanel" hidden>
+        <strong>📍 Where am I?</strong>
+        <p style="margin:8px 0 0">You type what you see, in words: “a long muscle with two heads, tendon going to the elbow.” The answer: <b>Most likely: biceps brachii (confident).</b> It lists what to check, what lies next, what not to damage, and ends: <i>Confirm with your instructor or atlas before cutting.</i></p>
+      </div>
+      <p class="note">Illustration of the guide format, not a real dissection guide.</p>
+    </div>
+    <div class="card">
+      <h2>What the student gets</h2>
+      <ul class="rules">
+        <li>Numbered steps from the lab’s own dissection guides, one at a time</li>
+        <li>Under every step: what you should see, what not to cut, and a tip if you are lost</li>
+        <li>“Where am I?”: describe what you see in words. Text only, never photos.</li>
+        <li>A printable dissection checklist to take to the table</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section class="step" id="s-decide" hidden>
+  <p class="eyebrow">The professor portal</p>
+  <h1>When an answer looks wrong, a human decides</h1>
+  <div class="grid">
+    <div class="card">
+      <h2>Student side</h2>
+      <div class="bubble a" style="max-width:100%"><ul><li>In the forearm, on the thumb side</li><li>It sits beside the ulna</li></ul></div>
+      <p style="margin:14px 0 0"><button class="btn" id="report">Report as wrong</button></p>
+      <h2 style="margin-top:28px">Professor’s inbox</h2>
+      <div class="inbox" id="inbox"><p class="note" style="margin:0">Nothing reported yet. Click “Report as wrong”.</p></div>
+      <p class="note">Illustration: this report is made up to show the flow.</p>
+    </div>
+    <div class="card">
+      <h2>Four promises</h2>
+      <ul class="rules">
+        <li>A human decides who is right. The AI never changes the notes or itself.</li>
+        <li>The private question bank never leaves Dr. Inglis’s side. Only a style guide made of numbers was kept.</li>
+        <li>No donor photographs. The chatbot stores text only.</li>
+        <li>No student login. Emails and phone numbers are masked, and chat logs are deleted after 90 days.</li>
+      </ul>
+      <p class="note">Professors also get an Insights page. See step 5.</p>
+    </div>
+  </div>
+</section>
+
+<section class="step" id="s-insights" hidden>
+  <p class="eyebrow">The professor portal</p>
+  <h1>Insights show what students ask, never who asked</h1>
+  <div class="grid">
+    <div class="card">
+      <h2>Pick a card</h2>
+      <div class="chips" id="ichips">
+        <button class="chip" data-i="topics">Frequently Asked Topics</button>
+        <button class="chip" data-i="quiz">Quiz Performance</button>
+        <button class="chip" data-i="dissect">Dissection Guide</button>
+        <button class="chip" data-i="gaps">Learning Gaps</button>
+        <button class="chip" data-i="recs">Teaching Recommendations</button>
+      </div>
+      <div class="conf" id="wk"><span>Last</span></div>
+      <div id="iout" aria-live="polite"></div>
+      <p class="note">Illustration: every number here is made up to show the layout.</p>
+    </div>
+    <div class="card">
+      <h2>What the professor gets</h2>
+      <ul class="rules">
+        <li>Keyword counts from the last 4, 8 or 12 weeks</li>
+        <li>Counts are mentions in masked chat logs, not numbers of students</li>
+        <li>No individual questions, no sessions, no way to tell who asked</li>
+        <li>Only anatomy terms found in the lecture notes appear, so a name typed into a question does not</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section class="step" id="s-limits" hidden>
+  <p class="eyebrow">Honest limits</p>
+  <h1>The free key is the real limit, not our line</h1>
+  <div class="grid">
+    <div class="card">
+      <h2>Our own line, drawn to scale</h2>
+      <label for="rng" class="hint">Students starting a quiz together: <b id="rngv">12</b></label>
+      <input id="rng" type="range" min="1" max="40" value="12">
+      <div class="dots" id="dots" aria-hidden="true"></div>
+      <div class="legend" id="legend" aria-live="polite"></div>
+      <p class="note">Six at once is our own rule. Google’s free key allows only about 9 requests a minute, and one quiz needs about 6. So only a few quizzes finish quickly. The others wait or are asked to try again.</p>
+    </div>
+    <div class="card">
+      <h2>What we know</h2>
+      <ul class="rules">
+        <li>A load test hit Gemini’s free limits by the second quiz (429 and 503 errors)</li>
+        <li>One quiz needs about 6 calls to Gemini</li>
+        <li>The app allows itself 9 requests a minute, uses backup models and shows “busy, try again”</li>
+      </ul>
+      <div class="bignums"><div><b>6</b>calls per quiz</div><div><b>9</b>requests a minute</div></div>
+    </div>
+  </div>
+</section>
+
+<section class="step" id="s-try" hidden>
+  <p class="eyebrow">Your turn</p>
+  <h1>Scan it, ask something, press thumbs-down if it looks wrong</h1>
+  <div class="card">
+    <div class="qrbox">
+      <div class="qr"><svg class="qrsvg" role="img" aria-label="QR code that opens the AskInglis student chatbot" viewBox="0 0 37 37" width="260" height="260"><rect width="37" height="37" fill="#FFFFFF"/><path d="M2 2h7v1h-7zM10 2h3v1h-3zM15 2h1v1h-1zM18 2h2v1h-2zM21 2h2v1h-2zM24 2h2v1h-2zM28 2h7v1h-7zM2 3h1v1h-1zM8 3h1v1h-1zM10 3h2v1h-2zM14 3h2v1h-2zM18 3h1v1h-1zM20 3h1v1h-1zM22 3h1v1h-1zM25 3h2v1h-2zM28 3h1v1h-1zM34 3h1v1h-1zM2 4h1v1h-1zM4 4h3v1h-3zM8 4h1v1h-1zM11 4h2v1h-2zM14 4h1v1h-1zM17 4h3v1h-3zM22 4h1v1h-1zM24 4h1v1h-1zM28 4h1v1h-1zM30 4h3v1h-3zM34 4h1v1h-1zM2 5h1v1h-1zM4 5h3v1h-3zM8 5h1v1h-1zM10 5h2v1h-2zM13 5h1v1h-1zM16 5h3v1h-3zM21 5h1v1h-1zM24 5h3v1h-3zM28 5h1v1h-1zM30 5h3v1h-3zM34 5h1v1h-1zM2 6h1v1h-1zM4 6h3v1h-3zM8 6h1v1h-1zM12 6h1v1h-1zM15 6h2v1h-2zM19 6h1v1h-1zM22 6h1v1h-1zM26 6h1v1h-1zM28 6h1v1h-1zM30 6h3v1h-3zM34 6h1v1h-1zM2 7h1v1h-1zM8 7h1v1h-1zM13 7h1v1h-1zM16 7h1v1h-1zM19 7h1v1h-1zM21 7h1v1h-1zM23 7h2v1h-2zM26 7h1v1h-1zM28 7h1v1h-1zM34 7h1v1h-1zM2 8h7v1h-7zM10 8h1v1h-1zM12 8h1v1h-1zM14 8h1v1h-1zM16 8h1v1h-1zM18 8h1v1h-1zM20 8h1v1h-1zM22 8h1v1h-1zM24 8h1v1h-1zM26 8h1v1h-1zM28 8h7v1h-7zM10 9h1v1h-1zM12 9h2v1h-2zM19 9h2v1h-2zM22 9h1v1h-1zM24 9h1v1h-1zM2 10h1v1h-1zM4 10h2v1h-2zM7 10h3v1h-3zM12 10h3v1h-3zM16 10h1v1h-1zM18 10h4v1h-4zM23 10h2v1h-2zM28 10h1v1h-1zM31 10h1v1h-1zM33 10h2v1h-2zM2 11h2v1h-2zM6 11h2v1h-2zM10 11h1v1h-1zM12 11h1v1h-1zM18 11h1v1h-1zM21 11h3v1h-3zM25 11h1v1h-1zM28 11h2v1h-2zM31 11h4v1h-4zM2 12h1v1h-1zM6 12h5v1h-5zM13 12h1v1h-1zM16 12h1v1h-1zM19 12h1v1h-1zM25 12h1v1h-1zM27 12h5v1h-5zM33 12h2v1h-2zM2 13h4v1h-4zM9 13h2v1h-2zM13 13h5v1h-5zM20 13h1v1h-1zM22 13h1v1h-1zM26 13h1v1h-1zM28 13h2v1h-2zM31 13h1v1h-1zM2 14h2v1h-2zM5 14h1v1h-1zM7 14h2v1h-2zM12 14h3v1h-3zM20 14h2v1h-2zM24 14h4v1h-4zM29 14h3v1h-3zM2 15h2v1h-2zM9 15h2v1h-2zM13 15h3v1h-3zM18 15h3v1h-3zM22 15h3v1h-3zM26 15h1v1h-1zM29 15h1v1h-1zM31 15h1v1h-1zM33 15h1v1h-1zM3 16h7v1h-7zM11 16h2v1h-2zM15 16h1v1h-1zM17 16h2v1h-2zM20 16h4v1h-4zM26 16h1v1h-1zM28 16h1v1h-1zM31 16h2v1h-2zM2 17h2v1h-2zM10 17h4v1h-4zM15 17h1v1h-1zM18 17h1v1h-1zM20 17h4v1h-4zM25 17h1v1h-1zM27 17h2v1h-2zM30 17h3v1h-3zM4 18h2v1h-2zM8 18h2v1h-2zM11 18h1v1h-1zM13 18h3v1h-3zM17 18h1v1h-1zM20 18h5v1h-5zM27 18h2v1h-2zM30 18h3v1h-3zM5 19h1v1h-1zM7 19h1v1h-1zM12 19h1v1h-1zM17 19h4v1h-4zM22 19h1v1h-1zM24 19h5v1h-5zM30 19h2v1h-2zM33 19h2v1h-2zM4 20h2v1h-2zM8 20h1v1h-1zM10 20h8v1h-8zM19 20h1v1h-1zM22 20h3v1h-3zM27 20h4v1h-4zM32 20h2v1h-2zM2 21h1v1h-1zM5 21h2v1h-2zM10 21h2v1h-2zM13 21h4v1h-4zM18 21h1v1h-1zM21 21h2v1h-2zM26 21h1v1h-1zM28 21h1v1h-1zM30 21h1v1h-1zM33 21h1v1h-1zM2 22h1v1h-1zM4 22h6v1h-6zM15 22h1v1h-1zM20 22h2v1h-2zM23 22h1v1h-1zM26 22h1v1h-1zM31 22h2v1h-2zM34 22h1v1h-1zM2 23h2v1h-2zM5 23h3v1h-3zM14 23h2v1h-2zM17 23h1v1h-1zM20 23h2v1h-2zM23 23h1v1h-1zM28 23h1v1h-1zM34 23h1v1h-1zM4 24h1v1h-1zM6 24h1v1h-1zM8 24h1v1h-1zM10 24h1v1h-1zM12 24h1v1h-1zM14 24h1v1h-1zM18 24h1v1h-1zM22 24h5v1h-5zM29 24h1v1h-1zM32 24h3v1h-3zM3 25h1v1h-1zM5 25h3v1h-3zM9 25h1v1h-1zM11 25h2v1h-2zM14 25h2v1h-2zM18 25h1v1h-1zM21 25h2v1h-2zM25 25h1v1h-1zM31 25h1v1h-1zM34 25h1v1h-1zM2 26h1v1h-1zM6 26h5v1h-5zM13 26h3v1h-3zM17 26h3v1h-3zM22 26h1v1h-1zM24 26h1v1h-1zM26 26h7v1h-7zM10 27h1v1h-1zM14 27h2v1h-2zM17 27h3v1h-3zM21 27h1v1h-1zM25 27h2v1h-2zM30 27h2v1h-2zM2 28h7v1h-7zM10 28h3v1h-3zM15 28h2v1h-2zM21 28h1v1h-1zM23 28h4v1h-4zM28 28h1v1h-1zM30 28h1v1h-1zM33 28h1v1h-1zM2 29h1v1h-1zM8 29h1v1h-1zM10 29h1v1h-1zM13 29h2v1h-2zM16 29h3v1h-3zM21 29h3v1h-3zM25 29h2v1h-2zM30 29h4v1h-4zM2 30h1v1h-1zM4 30h3v1h-3zM8 30h1v1h-1zM15 30h2v1h-2zM19 30h1v1h-1zM21 30h1v1h-1zM23 30h8v1h-8zM32 30h2v1h-2zM2 31h1v1h-1zM4 31h3v1h-3zM8 31h1v1h-1zM10 31h1v1h-1zM16 31h1v1h-1zM20 31h1v1h-1zM22 31h1v1h-1zM24 31h1v1h-1zM26 31h1v1h-1zM29 31h1v1h-1zM31 31h2v1h-2zM34 31h1v1h-1zM2 32h1v1h-1zM4 32h3v1h-3zM8 32h1v1h-1zM10 32h1v1h-1zM12 32h1v1h-1zM16 32h1v1h-1zM22 32h2v1h-2zM25 32h1v1h-1zM28 32h2v1h-2zM31 32h1v1h-1zM2 33h1v1h-1zM8 33h1v1h-1zM12 33h2v1h-2zM15 33h7v1h-7zM24 33h1v1h-1zM26 33h1v1h-1zM29 33h2v1h-2zM34 33h1v1h-1zM2 34h7v1h-7zM10 34h3v1h-3zM14 34h7v1h-7zM23 34h1v1h-1zM25 34h1v1h-1zM30 34h1v1h-1zM32 34h1v1h-1z" fill="#12262B"/></svg></div>
+      <div style="flex:1 1 320px">
+        <p class="link">inglis.gansonstreet.com/ask_inglis_chatbot</p>
+        <ul class="asks">
+          <li><b>Everyone:</b> ask a question, take a quiz, report a wrong answer.</li>
+          <li><b>Professors:</b> a report reaches the professor inbox and a human decides. The Insights page shows what students ask about most.</li>
+          <li><b>Dr. Inglis’s team:</b> the workbook, technical artifacts and credentials are ready to hand over.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+</div></main>
+
+<div class="foot"><div class="wrap">
+  <button class="btn ghost" id="prev">Back</button>
+  <span class="hint">Use the left and right arrow keys</span>
+  <button class="btn" id="next">Next</button>
+</div></div>
+
+<script>
+(function(){
+  var ids=['ask','practice','table','decide','insights','limits','try'];
+  var cur=0;
+  function $(s){return document.querySelector(s)}
+  function all(s){return Array.prototype.slice.call(document.querySelectorAll(s))}
+
+  function show(i,fromHash){
+    cur=Math.max(0,Math.min(ids.length-1,i));
+    ids.forEach(function(id,k){ $('#s-'+id).hidden=(k!==cur); });
+    all('.steps button').forEach(function(b,k){ b.setAttribute('aria-selected',k===cur?'true':'false'); });
+    $('#prev').disabled=cur===0; $('#next').disabled=cur===ids.length-1;
+    if(!fromHash){ try{ history.replaceState(null,'','#'+ids[cur]); }catch(e){ location.hash=ids[cur]; } }
+    window.scrollTo(0,0);
+  }
+  function fromHash(){
+    var h=(location.hash||'').replace('#','');
+    var i=ids.indexOf(h); show(i<0?0:i,true);
+  }
+  all('.steps button').forEach(function(b){ b.addEventListener('click',function(){ show(ids.indexOf(b.getAttribute('data-go'))); }); });
+  $('#prev').addEventListener('click',function(){show(cur-1)});
+  $('#next').addEventListener('click',function(){show(cur+1)});
+  document.addEventListener('keydown',function(e){
+    var t=e.target&&e.target.tagName;
+    if(t==='INPUT'&&e.target.type==='range')return;
+    if(e.key==='ArrowRight')show(cur+1);
+    if(e.key==='ArrowLeft')show(cur-1);
+  });
+  window.addEventListener('hashchange',fromHash);
+
+  /* Step 1: Ask */
+  var QA={
+    radius:{q:'Where is the radius bone?',a:['In the forearm, on the thumb side','It sits beside the ulna'],src:true},
+    femur:{q:'What is the longest bone?',a:['The femur, or thigh bone','It is the longest and strongest bone in the body'],src:true},
+    pizza:{q:'What is the best pizza near campus?',nf:true}
+  };
+  var chat=$('#chat');
+  function add(k){
+    var d=QA[k];
+    var q=document.createElement('div'); q.className='bubble q'; q.textContent=d.q; chat.appendChild(q);
+    var a=document.createElement('div'); a.className='bubble a'+(d.nf?' nf':'');
+    if(d.nf){ a.textContent='I can’t find this in the lecture notes, so I won’t guess.'; }
+    else{
+      var ul=document.createElement('ul'); d.a.forEach(function(t){var li=document.createElement('li'); li.textContent=t; ul.appendChild(li);}); a.appendChild(ul);
+      var s=document.createElement('span'); s.className='tag'; s.textContent='Source: lecture name appears here'; a.appendChild(s);
+    }
+    chat.appendChild(a);
+  }
+  all('#chips .chip').forEach(function(c){ c.addEventListener('click',function(){ add(c.getAttribute('data-q')); }); });
+  add('radius');
+
+  /* Step 2: Practice */
+  var OPT=[
+    {k:'A',n:'Femur',ok:true,r:'The thigh bone is the longest and strongest bone in the body.'},
+    {k:'B',n:'Tibia',ok:false,r:'The shin bone. It is the second longest, but shorter than the femur.'},
+    {k:'C',n:'Humerus',ok:false,r:'The longest bone of the arm, not of the whole body.'},
+    {k:'D',n:'Fibula',ok:false,r:'The thin bone beside the tibia. Long, but much slimmer and shorter.'}
+  ];
+  var pick=null, conf=null;
+  var opts=$('#opts'), confBox=$('#conf'), reveal=$('#reveal'), again=$('#again'), out=$('#out');
+  OPT.forEach(function(o,i){
+    var b=document.createElement('button'); b.className='opt'; b.setAttribute('aria-pressed','false');
+    b.innerHTML='<b></b><span></span>'; b.firstChild.textContent=o.k; b.lastChild.textContent=o.n;
+    b.addEventListener('click',function(){ pick=i; sync(); });
+    opts.appendChild(b);
+  });
+  ['Sure','Not sure','Guessing'].forEach(function(c){
+    var b=document.createElement('button'); b.className='seg'; b.setAttribute('aria-pressed','false'); b.textContent=c;
+    b.addEventListener('click',function(){ conf=c; sync(); });
+    confBox.appendChild(b);
+  });
+  function sync(){
+    all('#opts .opt').forEach(function(b,i){ b.setAttribute('aria-pressed',i===pick?'true':'false'); });
+    all('#conf .seg').forEach(function(b){ b.setAttribute('aria-pressed',b.textContent===conf?'true':'false'); });
+    reveal.disabled=!(pick!==null&&conf);
+  }
+  reveal.addEventListener('click',function(){
+    if(reveal.disabled)return;
+    var right=OPT[pick].ok;
+    var html='<div class="reasons">';
+    OPT.forEach(function(o,i){
+      html+='<div class="reason'+(o.ok?' ok':'')+'"><strong>'+o.k+'  '+o.n+(o.ok?'<span class="badge">Correct</span>':'')+(i===pick?'<span class="badge you">Your answer</span>':'')+'</strong>'+o.r+'</div>';
+    });
+    html+='</div>';
+    var msg,good=false;
+    if(right&&conf==='Sure'){msg='Where to focus: nothing here. You were right and you were sure.';good=true;}
+    else if(right){msg='Where to focus: you got it right but marked '+conf+'. A second look will make it stick.';}
+    else if(conf==='Sure'){msg='Where to focus: start here. You were sure and wrong, which is a gap you did not know you had.';}
+    else{msg='Where to focus: bones of the limbs. You marked '+conf+', so you already suspected this one.';}
+    html+='<div class="focus'+(good?' good':'')+'">'+msg+'</div>';
+    out.innerHTML=html; reveal.hidden=true; again.hidden=false;
+  });
+  again.addEventListener('click',function(){ pick=null; conf=null; out.innerHTML=''; reveal.hidden=false; again.hidden=true; sync(); });
+
+  /* Step 3: A human decides */
+  var inbox=$('#inbox');
+  $('#report').addEventListener('click',function(){
+    inbox.innerHTML='<div class="item"><strong>Reported by a student: “This answer looks wrong.”</strong><div class="row"><button class="btn" id="acc">Accept report</button><button class="btn ghost" id="rej">Reject report</button></div></div>';
+    $('#acc').addEventListener('click',function(){ decide('Accepted. The professor corrects the notes. The AI changed nothing by itself.'); });
+    $('#rej').addEventListener('click',function(){ decide('Rejected. The answer stays as it is. The AI changed nothing by itself.'); });
+  });
+  function decide(t){
+    var item=inbox.querySelector('.item');
+    item.querySelector('.row').remove();
+    var v=document.createElement('div'); v.className='verdict'; v.textContent='A human decided. '+t; item.appendChild(v);
+  }
+
+  /* Step 3: At the table */
+  var TS=[
+    {a:'Reflect the skin and fat over the front of the arm.',see:'The deep fascia, with the cephalic vein running along the outer edge.',cut:'The veins just under the skin.',stuck:'Start at the elbow crease and work up the arm.'},
+    {a:'Open the deep fascia and clean the biceps brachii.',see:'A two-headed muscle belly, with its tendon heading to the elbow.',cut:'The nerve that lies under the biceps.',stuck:'Follow the muscle up toward the shoulder to find both heads.'},
+    {a:'Lift the biceps toward the outside to open the space beneath.',see:'The brachialis below, with a nerve running between the two muscles.',cut:'That nerve. Clean around it only.',stuck:'Feel along the brachialis surface for a thin white cord.'}
+  ];
+  var ti=0, tdone=false;
+  function tdraw(){
+    var d=TS[ti];
+    $('#tno').textContent=tdone?'Finished':'Step '+(ti+1)+' of '+TS.length;
+    $('#tact').textContent=tdone?'All steps done. Print the checklist and confirm with your instructor.':d.a;
+    $('#tsee').textContent=tdone?'The layers in order: skin, fascia, biceps, brachialis.':d.see;
+    $('#tcut').textContent=tdone?'Nothing critical now.':d.cut;
+    $('#tstuck').textContent=tdone?'Ask again to restart the guide.':d.stuck;
+    $('#tnext').textContent=tdone?'↺ Start again':(ti<TS.length-1?'✅ Got it, next →':'✅ Got it, finish');
+    $('#thelp').hidden=tdone; $('#tpanel').hidden=true;
+  }
+  $('#tnext').addEventListener('click',function(){
+    if(tdone){tdone=false;ti=0;}
+    else if(ti<TS.length-1){ti++;} else {tdone=true;}
+    tdraw();
+  });
+  $('#thelp').addEventListener('click',function(){ $('#tpanel').hidden=!$('#tpanel').hidden; });
+  tdraw();
+
+  /* Step 5: Insights (made-up numbers) */
+  var IDATA={
+    topics:{h:'Frequently Asked Topics',rows:[['femur',18],['brachial plexus',14],['radius',11],['carpal bones',8],['rotator cuff',6]]},
+    quiz:{h:'Quiz Performance',big:[['quiz requests',42],['top quiz topics',3]],n:'Counts requests. Quiz scores are not recorded.',pills:['brachial plexus','femur','radius']},
+    dissect:{h:'Dissection Guide Analytics',big:[['guide requests',27],['top regions',3]],n:'Which regions students open the guide for.',pills:['arm','forearm','thigh']},
+    gaps:{h:'Learning Gaps',n:'Topics that came back in 3 or more different weeks.',pills:['brachial plexus · 4 weeks','carpal bones · 3 weeks']},
+    recs:{h:'Teaching Recommendations',list:['Consider a short review of the brachial plexus. It came back in 4 different weeks.','Many questions on the femur. A quick recap in lecture may save questions.']}
+  };
+  var icur='topics', wkn=4, FACT={4:1,8:2,12:3};
+  function idraw(){
+    var d=IDATA[icur], f=FACT[wkn], h='<h2>'+d.h+'</h2>';
+    if(d.rows){ h+='<ul class="bars">'; var mx=d.rows[0][1]*f;
+      d.rows.forEach(function(r){ var v=r[1]*f; h+='<li><span>'+r[0]+'</span><span class="bar"><i style="width:'+Math.round(v/mx*100)+'%"></i></span><b>'+v+'</b></li>'; }); h+='</ul>'; }
+    if(d.big){ h+='<div class="big2">'; d.big.forEach(function(b,i){ h+='<div><b>'+(i===0?b[1]*f:b[1])+'</b>'+b[0]+'</div>'; }); h+='</div>'; }
+    if(d.pills){ h+='<p style="margin:14px 0 0">'; d.pills.forEach(function(p){ h+='<span class="pill">'+p+'</span>'; }); h+='</p>'; }
+    if(d.n){ h+='<p class="note">'+d.n+'</p>'; }
+    if(d.list){ h+='<ul class="rules">'; d.list.forEach(function(t){ h+='<li>'+t+'</li>'; }); h+='</ul>'; }
+    $('#iout').innerHTML=h;
+    all('#ichips .chip').forEach(function(c){ c.style.background=c.getAttribute('data-i')===icur?'var(--teal)':''; c.style.color=c.getAttribute('data-i')===icur?'var(--on-teal)':''; });
+    all('#wk .seg').forEach(function(b){ b.setAttribute('aria-pressed',(+b.getAttribute('data-w'))===wkn?'true':'false'); });
+  }
+  [4,8,12].forEach(function(w){
+    var b=document.createElement('button'); b.className='seg'; b.setAttribute('data-w',w); b.setAttribute('aria-pressed','false'); b.textContent=w+' weeks';
+    b.addEventListener('click',function(){ wkn=w; idraw(); }); $('#wk').appendChild(b);
+  });
+  all('#ichips .chip').forEach(function(c){ c.addEventListener('click',function(){ icur=c.getAttribute('data-i'); idraw(); }); });
+  idraw();
+
+  /* Step 6: Where it stops */
+  var rng=$('#rng'), dots=$('#dots'), legend=$('#legend');
+  for(var i=0;i<40;i++){ var d=document.createElement('div'); d.className='dot'; dots.appendChild(d); }
+  function draw(){
+    var n=+rng.value; $('#rngv').textContent=n;
+    var run=Math.min(n,6), wait=Math.max(0,Math.min(n,20)-6), over=Math.max(0,n-20);
+    all('#dots .dot').forEach(function(el,i){
+      el.className='dot'+(i<n?(i<6?' run':(i<20?' wait':' over')):'');
+    });
+    legend.innerHTML='<span>Quizzes started: <b>'+run+'</b></span><span>Waiting in line: <b>'+wait+'</b></span><span>Asked to try again: <b>'+over+'</b></span>';
+  }
+  rng.addEventListener('input',draw); draw();
+
+  fromHash();
+})();
+</script>
+</body>
+</html>
